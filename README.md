@@ -4,12 +4,15 @@ Wiring diagram sketcher built around **custom components**: draw your own part
 (any pin count, pitch, side, label, or imported SVG), drop it on a canvas, and
 wire it up. Everything is stored in your browser; there is no account and no server.
 
+**Website:** https://wire-it-orpin.vercel.app
+
 ## Features
 
 - **Component editor**: generate pins, set pitch/direction/rotation, label each pin, import and sanitize SVG artwork. Edit a component later and its pins keep their ids, so wires stay attached.
 - **Workspace canvas**: drag parts in, wire pins together (right-angle wires route around components on their own), add junctions, color wires, rotate and label parts. Right-click anything for a menu, and open Properties for a part's details.
 - **Multiple projects**, kept locally in the browser (IndexedDB) and autosaved. A project remembers which version of each component it was drawn with and asks before updating when a component has changed.
 - **Share components**: export one of your components to a file (with an optional author and description) and import other people's. Imported ones are listed apart from your own.
+- **Undo / redo** on the canvas (Ctrl+Z, Ctrl+Y), per project.
 - **Export** the diagram as PNG, the wire list as CSV, or a whole project as JSON.
 
 ## Development
