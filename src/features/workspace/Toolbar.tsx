@@ -1,5 +1,5 @@
 import { ActionIcon, ColorSwatch, Menu } from '@mantine/core';
-import { Download, FileJson, FileSpreadsheet, Image } from 'lucide-react';
+import { Download, FileJson, FileSpreadsheet, Image, Redo2, Undo2 } from 'lucide-react';
 import '@/features/workspace/workspace.css';
 
 export const WIRE_COLORS = ['#e03131', '#f08c00', '#f2c200', '#2f9e44', '#0c8599', '#1c7ed6', '#7048e8', '#8d5524', '#868e96', '#111111'];
@@ -10,6 +10,10 @@ export const WIRE_COLOR_NAMES: Record<string, string> = {
 };
 
 type Props = {
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   /** colour of the selected wire, else the colour new wires get */
   color: string;
   onColor: (c: string) => void;
@@ -39,6 +43,12 @@ const SIZE = 28; // same height as the project name next to them
 export function Toolbar(p: Props) {
   return (
     <>
+      <ActionIcon size={SIZE} variant="subtle" color="gray" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!p.canUndo} onClick={p.onUndo}>
+        <Undo2 size={16} />
+      </ActionIcon>
+      <ActionIcon size={SIZE} variant="subtle" color="gray" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!p.canRedo} onClick={p.onRedo}>
+        <Redo2 size={16} />
+      </ActionIcon>
       <Menu position="bottom-start" clickOutsideEvents={['pointerdown']}>
         <Menu.Target>
           <ActionIcon size={SIZE} variant="subtle" color="gray" title="Wire color" aria-label="Wire color">

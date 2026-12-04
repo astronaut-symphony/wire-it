@@ -28,6 +28,7 @@ import { connectPins } from '@/features/workspace/lib/connect';
 import { toCsv, wireRows } from '@/features/workspace/lib/csv';
 import { diagramBounds, download, exportPng } from '@/features/workspace/lib/export';
 import { degrees, mergeAt, normalizeJunctions } from '@/features/workspace/lib/junction';
+import { useHistory } from '@/features/workspace/lib/history';
 import { layerMenu, moveWithin, type Op } from '@/features/workspace/lib/layers';
 import { BUILTINS } from '@/features/workspace/lib/library';
 import { ContextMenu } from '@/features/workspace/menu/ContextMenu';
@@ -69,6 +70,7 @@ function Shell() {
 
   const { customs, setCustoms, activeId, active, ready, route, go, synced, newProject, deleteProject, renameProject, importProject, review, acceptReview, notice, setNotice } =
     useWorkspaceStore(nodes, edges, setNodes, setEdges);
+  const hist = useHistory(nodes, edges, setNodes, setEdges, activeId);
   const fileBase = (active?.name || 'wire-it').replace(/[\\/:*?"<>|]/g, '_'); // export files are named after the project
 
   const comps = useMemo(() => new Map([...customs, ...BUILTINS].map((c) => [c.id, c])), [customs]);
@@ -186,14 +188,21 @@ function Shell() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey) return;
       if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y')) {
+        e.preventDefault();
+        if (k === 'y' || e.shiftKey) hist.redo();
+        else hist.undo();
+        return;
+      }
+      if (k !== 'r' || e.ctrlKey || e.metaKey || e.altKey) return;
       const ids = nodes.filter((n) => n.selected && n.type === 'comp').map((n) => n.id);
       if (ids.length) rotate(ids, e.shiftKey ? -90 : 90);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [nodes, rotate]);
+  }, [nodes, rotate, hist]);
 
   const nodeMenu = (ev: ReactMouseEvent, n: Node) => {
     ev.preventDefault();
@@ -357,7 +366,7 @@ function Shell() {
                       {/* zoom in, zoom out, fit, lock. The built-in fit button runs react-flow's own fitView (nodes only) first and can
                           overwrite ours, and the built-in lock would sit before our fit button, so both are replaced */}
                       <Controls showFitView={false} showInteractive={false}>
-                        <ControlButton className="lucide-ctl" onClick={fit} title="Fit to screen" aria-label="Fit to screen">
+                        <ControlButton className="lucide-ctl" onClick={fit}title="Fit to screen" aria-label="Fit to screen">
                           <Maximize />
                         </ControlButton>
                         <ControlButton
@@ -377,6 +386,10 @@ function Shell() {
                       <ProjectTitle key={activeId} name={active?.name ?? ''} onRename={(n) => renameProject(activeId, n)} />
                       <span className="projsep" />
                       <Toolbar
+                        onUndo={hist.undo}
+                        onRedo={hist.redo}
+                        canUndo={hist.canUndo}
+                        canRedo={hist.canRedo}
                         color={String(selected[0]?.style?.stroke ?? wireColor)}
                         onColor={(c) => {
                           setWireColor(c);
